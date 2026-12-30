@@ -1,0 +1,8 @@
+# 도구가 자동으로 만드는 상태 파일
+.omc/
+.claude/settings.local.json
+
+# 운영체제 파일
+.DS_Store
+Thumbs.db
+desktop.ini
