@@ -26,6 +26,16 @@
       .replace(/'/g, '&#39;');
   }
 
+  /** escapeHtml의 역변환. 결과는 일반 텍스트이므로 innerHTML에 넣기 전에 다시 이스케이프해야 합니다. */
+  function unescapeHtml(str) {
+    return str
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&amp;/g, '&');
+  }
+
   /** 이미 이스케이프된 URL을 받아 위험한 스킴을 막고, 상대 경로에 baseUrl을 붙입니다. */
   function safeUrl(url, baseUrl) {
     const decoded = url.replace(/&amp;/g, '&');
@@ -262,7 +272,7 @@
         let n = 1;
         while (ctx.ids.has(id)) id = `${base}-${n++}`;
         ctx.ids.add(id);
-        ctx.headings.push({ level, id, text: html.replace(/<[^>]+>/g, '') });
+        ctx.headings.push({ level, id, text: unescapeHtml(html.replace(/<[^>]+>/g, '')) });
         out.push(`<h${level} id="${id}">${html}</h${level}>`);
         i++;
         continue;
@@ -361,7 +371,7 @@
    * 마크다운 → HTML
    * @param {string} md
    * @param {{ baseUrl?: string }} [options] baseUrl: 상대 경로 이미지/링크 앞에 붙일 경로
-   * @returns {{ html: string, headings: {level:number,id:string,text:string}[] }}
+   * @returns {{ html: string, headings: {level:number,id:string,text:string}[] }} headings의 text는 이스케이프되지 않은 일반 텍스트
    */
   function render(md, options) {
     const ctx = { baseUrl: (options && options.baseUrl) || '', headings: [], ids: new Set() };
