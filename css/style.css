@@ -209,6 +209,38 @@ main.container {
   margin-bottom: 28px;
 }
 
+/* 글 종류 탭 */
+.views {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+}
+.view {
+  margin-bottom: -1px;
+  padding: 8px 14px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--text-soft);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.view:hover {
+  color: var(--accent);
+}
+.view.active {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+.view .count {
+  color: var(--text-faint);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
 .search {
   position: relative;
 }
@@ -341,6 +373,29 @@ main.container {
   cursor: default;
   padding: 1px 10px;
   font-size: 0.75rem;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.more-btn {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 11px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-soft);
+  color: var(--text-soft);
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.more-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
 }
 
 .empty {
