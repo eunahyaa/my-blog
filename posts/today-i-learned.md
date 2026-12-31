@@ -1,6 +1,6 @@
 ---
 title: 오늘 배운 것
-date: 2026-11-27
+date: 2026-12-31
 tags: [일상, 웹개발]
 description: 클로드 코드로 블로그를 만들면서 알게 된 HTML, CSS, JavaScript의 역할을 정리했습니다.
 ---
