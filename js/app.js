@@ -6,6 +6,7 @@
  *   ./?view=news    IT 뉴스 목록 (view=all 이면 전체)
  *   ./?tag=태그     태그로 필터링한 글 목록
  *   ./?post=slug    글 상세 (posts/slug.md)
+ *   ./?page=about   소개 (pages/about.md)
  */
 (function () {
   'use strict';
@@ -14,11 +15,12 @@
   // 사이트 설정 — 여기만 바꾸면 됩니다
   // ---------------------------------------------------------------------------
   const CONFIG = {
-    title: 'My Blog',
-    description: '배우고 생각한 것들을 마크다운으로 기록합니다.',
+    title: '하루 한 뼈대',
+    description: '완성보다 시작. AI와 함께 하나씩 만들어 본 기록입니다.',
     author: 'koeuna',
     postsDir: 'posts/',
     manifest: 'posts/index.json',
+    pages: { about: 'pages/about.md' }, // ?page=이름 으로 여는 고정 페이지
     newsTag: 'IT뉴스', // 이 태그가 있는 글은 'IT 뉴스' 탭에 표시
     pageSize: 10, // 목록에서 한 번에 보여줄 글 수
     charsPerMinute: 500, // 읽기 시간 계산 (한국어 기준 분당 글자 수)
@@ -364,6 +366,28 @@
     });
   }
 
+  // ---------------------------------------------------------------------------
+  // 화면: 고정 페이지 (소개)
+  // ---------------------------------------------------------------------------
+  async function renderPage(name) {
+    // 주소의 값을 파일 경로로 바로 쓰지 않고 CONFIG에 등록된 페이지만 엶
+    if (!Object.prototype.hasOwnProperty.call(CONFIG.pages, name)) return renderNotFound();
+    const { data, body } = parseFrontMatter(await fetchText(CONFIG.pages[name]));
+    // 불러오는 사이 다른 화면으로 이동했다면 그리지 않음
+    if (new URLSearchParams(location.search).get('page') !== name) return;
+    const title = data.title || name;
+
+    setTitle(title);
+    app.innerHTML = `
+      <a class="back-link" href="${escapeHtml(lastList ? lastList.url : './')}" data-link data-back>← 글 목록</a>
+      <article>
+        <header class="post-header"><h1>${escapeHtml(title)}</h1></header>
+        <div class="prose">${render(body, { baseUrl: CONFIG.postsDir }).html}</div>
+      </article>
+    `;
+    enhanceProse(app.querySelector('.prose'));
+  }
+
   function renderNotFound() {
     setTitle('페이지를 찾을 수 없습니다');
     app.innerHTML = `
@@ -397,10 +421,15 @@
     lastSearch = location.search;
     const params = new URLSearchParams(location.search);
     try {
-      const posts = await loadPosts();
-      const slug = params.get('post');
-      if (slug) renderPost(posts, slug);
-      else renderHome(posts, params);
+      const page = params.get('page');
+      if (page) {
+        await renderPage(page);
+      } else {
+        const posts = await loadPosts();
+        const slug = params.get('post');
+        if (slug) renderPost(posts, slug);
+        else renderHome(posts, params);
+      }
     } catch (err) {
       console.error(err);
       renderError(err);
@@ -414,7 +443,8 @@
   }
 
   async function navigate(url, back) {
-    const onList = !new URLSearchParams(location.search).get('post');
+    const current = new URLSearchParams(location.search);
+    const onList = !current.get('post') && !current.get('page');
     if (onList && lastList) lastList.scroll = window.scrollY;
     const { limit, scroll } = (back && lastList) || {};
     history.pushState(limit ? { limit } : null, '', url);

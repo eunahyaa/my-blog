@@ -1,5 +1,7 @@
 # my-blog
 
+블로그 이름은 **하루 한 뼈대**. 이름과 한 줄 소개는 `js/app.js`의 `CONFIG`와 `index.html`의 `<title>`·`description` 두 곳에 있으니 함께 바꾼다.
+
 마크다운 파일을 읽어 블로그 웹사이트로 보여주는 정적 사이트. 변환은 빌드 단계 없이 브라우저에서 실시간으로 한다.
 
 ## 원칙
@@ -21,6 +23,7 @@ js/app.js           라우팅, 목록/상세 렌더링, 검색·태그 필터, �
 posts/index.json    글 파일 이름 목록 (브라우저는 폴더 목록을 읽을 수 없어서 필요)
 posts/*.md          글
 posts/images/       글에서 쓰는 이미지
+pages/about.md      소개 페이지. 고정 페이지는 CONFIG.pages에 등록해야 열린다
 ```
 
 ES 모듈이 아닌 일반 스크립트라서 `markdown.js`를 `app.js`보다 먼저 불러와야 한다.
@@ -65,6 +68,7 @@ draft: false
 - `IT뉴스` 태그(`CONFIG.newsTag`)가 있으면 뉴스로 분류한다. 이전/다음 글도 같은 종류 안에서만 이동한다.
 - 목록은 10편씩(`CONFIG.pageSize`) 보여준다. 펼친 개수는 주소가 아니라 `history.state.limit`에 둔다.
 - `./?post=slug` 글 상세 → `posts/slug.md`
+- `./?page=about` 소개 → `pages/about.md`
 - 사이트 내부 링크에는 `data-link` 속성을 붙인다. 없으면 페이지 전체를 새로 불러온다.
 
 ## 코드 수정 시 주의
